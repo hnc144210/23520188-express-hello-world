@@ -1,0 +1,32 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ feature/devops ]
+  pull_request:
+    branches: [ feature/devops ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Test
+        run: npm test --if-present
+
+      - name: Build Docker image
+        run: docker build -t express-hello-world .
+
+      - name: Notify success
+        if: success()
+        run: echo "Pipeline completed successfully!"
+
+      - name: Notify failure
+        if: failure()
+        run: echo "Pipeline failed! Check the logs above."
